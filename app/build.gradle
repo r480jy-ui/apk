@@ -1,8 +1,11 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+}
 
 android {
     namespace 'com.example.ampclassic'
     compileSdk 35
+
     defaultConfig {
         applicationId 'com.example.ampclassic'
         minSdk 23
