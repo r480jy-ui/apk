@@ -12,11 +12,13 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Handler;
 import android.provider.OpenableColumns;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -47,7 +49,8 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle b) { super.onCreate(b); getWindow().setStatusBarColor(Color.rgb(10,14,12)); getWindow().setNavigationBarColor(Color.rgb(10,14,12)); buildUi(); handler.post(ticker); }
 
     private void buildUi() {
-        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(10,8,10,8); root.setBackgroundColor(Color.rgb(17,21,19)); setContentView(root);
+        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(10,8,10,8); root.setBackgroundColor(Color.rgb(17,21,19));
+        root.setOnApplyWindowInsetsListener((v,insets)->{int top,bottom;if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.statusBars()|WindowInsets.Type.navigationBars());top=bars.top;bottom=bars.bottom;}else{top=insets.getSystemWindowInsetTop();bottom=insets.getSystemWindowInsetBottom();}v.setPadding(10,top+8,10,bottom+8);return insets;});setContentView(root);
         LinearLayout playerBox = module(root,"AMP CLASSIC     •     PLAYER");
         TextView lcd = label("♪  NOW PLAYING",11,GREEN,true); playerBox.addView(lcd);
         songTitle = label("Elige música para empezar",17,GREEN,true); songTitle.setSingleLine(true); songTitle.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE); songTitle.setSelected(true); songTitle.setPadding(0,6,0,2); playerBox.addView(songTitle);
@@ -82,11 +85,11 @@ public class MainActivity extends Activity {
         TextView bar=label(title,10,Color.WHITE,true); bar.setPadding(5,3,5,4); bar.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{Color.rgb(111,118,111),Color.rgb(44,50,46)})); box.addView(bar,new LinearLayout.LayoutParams(-1,22));
         return box;
     }
-    private LinearLayout row(LinearLayout parent){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);parent.addView(r);return r;}
+    private LinearLayout row(LinearLayout parent){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);parent.addView(r,new LinearLayout.LayoutParams(-1,-2));return r;}
     private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setTypeface(Typeface.MONOSPACE,bold?Typeface.BOLD:Typeface.NORMAL);return t;}
     private void labelInto(LinearLayout p,String s,int size,int color,boolean bold,LinearLayout.LayoutParams lp){TextView t=label(s,size,color,bold);p.addView(t,lp==null?new LinearLayout.LayoutParams(-2,24):lp);}
     private GradientDrawable frame(int stroke,int fill,int radius){GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{Color.rgb(67,74,68),fill,Color.rgb(26,30,28)});d.setCornerRadius(radius);d.setStroke(1,stroke);return d;}
-    private TextView addButton(LinearLayout parent,String s,Runnable action,int width){TextView b=label(s,11,Color.WHITE,true);b.setGravity(Gravity.CENTER);b.setPadding(4,5,4,5);b.setBackground(frame(Color.rgb(133,139,132),Color.rgb(49,56,52),3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(width,-2);p.setMargins(2,0,2,0);parent.addView(b,p);b.setOnClickListener(v->action.run());return b;}
+    private TextView addButton(LinearLayout parent,String s,Runnable action,int width){TextView b=label(s,11,Color.WHITE,true);b.setSingleLine(true);b.setGravity(Gravity.CENTER);b.setPadding(4,5,4,5);b.setBackground(frame(Color.rgb(133,139,132),Color.rgb(49,56,52),3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(width,-2);p.setMargins(2,0,2,0);parent.addView(b,p);b.setOnClickListener(v->action.run());return b;}
     private void toggleStyle(TextView b,boolean selected){b.setTextColor(selected?GREEN:Color.WHITE);b.setBackground(frame(selected?GREEN:Color.rgb(133,139,132),selected?Color.rgb(29,56,35):Color.rgb(49,56,52),3));}
     private void togglePlay(){if(player==null){if(!playlist.isEmpty())playIndex(0);}else if(player.isPlaying()){player.pause();playButton.setText("▶");}else{player.start();playButton.setText("❚❚");}}
     private void playNext(){if(playlist.isEmpty())return;int n=shuffle?new Random().nextInt(playlist.size()):current+1;if(n>=playlist.size())n=0;playIndex(n);}
